@@ -1,9 +1,9 @@
 use std::{path::PathBuf, sync::Arc, time::Duration};
 
-use notify::{Error, PollWatcher, RecommendedWatcher, RecursiveMode, Watcher};
 use notify_debouncer_full::{
-    DebounceEventResult, DebouncedEvent, Debouncer, RecommendedCache, new_debouncer,
+    Config, DebounceEventResult, DebouncedEvent, Debouncer, RecommendedCache, new_debouncer,
     new_debouncer_opt,
+    notify::{self, Error, PollWatcher, RecommendedWatcher, RecursiveMode, Watcher},
 };
 use tokio::{
     runtime::Handle,
@@ -24,9 +24,13 @@ pub(crate) async fn create_poll_watcher() -> Result<
 > {
     let rt = Handle::current();
     let (tx, rx) = channel::<Result<Vec<DebouncedEvent>, Vec<Error>>>(16);
+    let config = Config::default()
+        .with_timeout(Duration::from_millis(200))
+        .with_notify_config(
+            notify::Config::default().with_poll_interval(Duration::from_millis(200)),
+        );
     new_debouncer_opt(
-        Duration::from_millis(200),
-        None,
+        config,
         move |result: DebounceEventResult| {
             let tx = tx.clone();
             rt.spawn(async move {
@@ -36,7 +40,6 @@ pub(crate) async fn create_poll_watcher() -> Result<
             });
         },
         RecommendedCache::new(),
-        notify::Config::default().with_poll_interval(Duration::from_millis(200)),
     )
     .map(|d| (d, rx))
     .map_err(|e| e.to_string())

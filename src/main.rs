@@ -1,7 +1,7 @@
 use clap::Parser;
 use env_logger::Env;
 use live_server::{Listener, Options, listen, listen_poll};
-use notify::Watcher;
+use notify_debouncer_full::notify::Watcher;
 
 /// Launch a local network server with live reload feature for static pages.
 #[derive(Parser)]

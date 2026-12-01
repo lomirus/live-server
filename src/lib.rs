@@ -26,8 +26,10 @@ use http_layer::{
     server::{AppState, create_server, serve},
 };
 use local_ip_address::local_ip;
-use notify::{PollWatcher, RecommendedWatcher, Watcher};
-use notify_debouncer_full::{DebouncedEvent, Debouncer, RecommendedCache};
+use notify_debouncer_full::{
+    DebouncedEvent, Debouncer, RecommendedCache,
+    notify::{self, PollWatcher, RecommendedWatcher, Watcher},
+};
 use path_absolutize::Absolutize;
 use std::{
     error::Error,
